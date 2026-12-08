@@ -16,8 +16,27 @@ async function safe<T>(p: Promise<T>, fallback: T) {
   }
 }
 
+// Shown when the admin business settings are empty (e.g. an unseeded database).
+const COMPANY = {
+  legalName: "AGRIZENITH TECH PRIVATE LIMITED",
+  cin: "U62090DL2025PTC460639",
+  rocName: "ROC Delhi I",
+  registeredAddress: "A-62-D, S-2 Floor, S Kalkaji, Kalkaji, South Delhi, New Delhi, Delhi, India, 110019",
+  supportEmail: "agrizenith5@gmail.com",
+  supportPhone: "+91 92117 66574",
+};
+
 export async function Footer() {
-  const [locale, t, b] = await Promise.all([getLocale(), getTranslations("footer"), getBusiness()]);
+  const [locale, t, settings] = await Promise.all([getLocale(), getTranslations("footer"), getBusiness()]);
+  const b = {
+    ...settings,
+    legalName: settings.legalName || COMPANY.legalName,
+    cin: settings.cin || COMPANY.cin,
+    rocName: settings.rocName || COMPANY.rocName,
+    registeredAddress: settings.registeredAddress || COMPANY.registeredAddress,
+    supportEmail: settings.supportEmail || COMPANY.supportEmail,
+    supportPhone: settings.supportPhone || COMPANY.supportPhone,
+  };
   const [cats, policies] = await Promise.all([
     safe(db.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { slug: true, name_en: true, name_hi: true } }), []),
     safe(db.page.findMany({ where: { isPolicy: true }, orderBy: { sortOrder: "asc" }, select: { slug: true, title_en: true, title_hi: true } }), []),
@@ -64,9 +83,16 @@ export async function Footer() {
                 </p>
               )}
               {b.supportHours && <p className="text-white/70">{b.supportHours}</p>}
-              {b.registeredAddress && <p className="text-white/70">{b.registeredAddress}</p>}
             </div>
           )}
+          <div className="mt-5 space-y-1 text-sm">
+            <p className="font-heading text-base font-bold text-white">{b.legalName}</p>
+            <p className="text-white/70">CIN: {b.cin}{b.rocName ? ` · ${b.rocName}` : ""}</p>
+            {b.gstin && <p className="text-white/70">{t("gstin")}: {b.gstin}</p>}
+            <p className="text-white/70">
+              <span className="font-semibold text-white/85">{t("registeredOffice")}:</span> {b.registeredAddress}
+            </p>
+          </div>
           {socials.length > 0 && (
             <div className="mt-5">
               <p className="mb-2 text-sm font-semibold text-white">{t("follow")}</p>
@@ -136,8 +162,6 @@ export async function Footer() {
           </div>
           <div className="space-y-1 md:text-right">
             {licences.length > 0 && <p>{licences.join(" · ")}{b.licenceIssuingAuthority ? ` (${b.licenceIssuingAuthority})` : ""}</p>}
-            {b.gstin && <p>{t("gstin")}: {b.gstin}</p>}
-            {b.cin && <p>CIN: {b.cin}{b.rocName ? ` · ${b.rocName}` : ""}</p>}
             <p>
               {t("madeInIndia")} · © {year} {b.legalName || b.tradeName}. {t("rights")}
             </p>
