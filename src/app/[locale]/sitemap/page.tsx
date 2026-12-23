@@ -8,6 +8,9 @@ import { Breadcrumbs } from "@/components/store/Breadcrumbs";
 
 export const revalidate = 3600;
 
+// An unreachable database must not break the page (or the build); show what is available.
+const safe = <T,>(p: Promise<T[]>) => p.catch((): T[] => []);
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "sitemap" });
@@ -19,12 +22,12 @@ export default async function HtmlSitemap({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const [t, tn, tf, tl] = await Promise.all([getTranslations("sitemap"), getTranslations("nav"), getTranslations("footer"), getTranslations("listing")]);
   const [cats, crops, brands, policies, articles, products] = await Promise.all([
-    db.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
-    db.crop.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
-    db.brand.findMany({ where: { isActive: true, products: { some: { status: "PUBLISHED" } } }, orderBy: { name: "asc" } }),
+    safe(db.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })),
+    safe(db.crop.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })),
+    safe(db.brand.findMany({ where: { isActive: true, products: { some: { status: "PUBLISHED" } } }, orderBy: { name: "asc" } })),
     listPolicies(),
-    db.article.findMany({ where: { isPublished: true, publishedAt: { lte: new Date() } }, orderBy: { publishedAt: "desc" } }),
-    db.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, name_en: true, name_hi: true }, orderBy: { name_en: "asc" }, take: 1000 }),
+    safe(db.article.findMany({ where: { isPublished: true, publishedAt: { lte: new Date() } }, orderBy: { publishedAt: "desc" } })),
+    safe(db.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, name_en: true, name_hi: true }, orderBy: { name_en: "asc" }, take: 1000 })),
   ]);
   const Col = ({ title, links }: { title: string; links: { href: string; label: string }[] }) =>
     links.length ? (
