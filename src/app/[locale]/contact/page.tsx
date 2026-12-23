@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Clock, Mail, MapPin, Phone, UserCheck } from "lucide-react";
+import { Building2, Clock, Mail, MapPin, Phone, UserCheck } from "lucide-react";
 import { getBusiness } from "@/lib/settings";
 import { Breadcrumbs } from "@/components/store/Breadcrumbs";
 import { ContactForm } from "@/components/store/ContactForm";
@@ -19,6 +19,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const [t, b] = await Promise.all([getTranslations("contact"), getBusiness()]);
   const rows = [
+    b.legalName && { icon: <Building2 />, label: t("company"), value: [b.legalName, b.cin && `CIN: ${b.cin}`, b.gstin && `GSTIN: ${b.gstin}`].filter(Boolean).join(" · ") },
     b.supportEmail && { icon: <Mail />, label: t("email"), value: <a href={`mailto:${b.supportEmail}`} className="link">{b.supportEmail}</a> },
     b.supportPhone && { icon: <Phone />, label: t("phone"), value: <a href={`tel:${b.supportPhone.replace(/\s/g, "")}`} className="link">{b.supportPhone}</a> },
     b.whatsappNumber && {
@@ -31,7 +32,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       ),
     },
     b.supportHours && { icon: <Clock />, label: t("hours"), value: b.supportHours },
-    b.registeredAddress && { icon: <MapPin />, label: t("address"), value: [b.legalName, b.registeredAddress].filter(Boolean).join(", ") },
+    b.registeredAddress && { icon: <MapPin />, label: t("address"), value: b.registeredAddress },
     (b.grievanceOfficerName || b.grievanceOfficerEmail) && {
       icon: <UserCheck />,
       label: t("grievance"),

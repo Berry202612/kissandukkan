@@ -11,6 +11,7 @@ import { faqs } from "./seed-data/faq";
 import { articlesPart1 } from "./seed-data/articles-1";
 import { articlesPart2 } from "./seed-data/articles-2";
 import { defaultTemplates } from "../src/lib/email-defaults";
+import { COMPANY, PLACEHOLDER_SUPPORT_EMAIL } from "../src/lib/company";
 
 const db = new PrismaClient();
 
@@ -41,6 +42,9 @@ async function main() {
   for (const p of [...policiesPart1, ...policiesPart2]) {
     await db.page.upsert({ where: { slug: p.slug }, create: { ...p, hiReviewed: false, legalReviewed: false }, update: {} });
   }
+  // Renamed to the wording payment gateways look for; only rows still carrying the old default title change.
+  await db.page.updateMany({ where: { slug: "terms-of-use", title_en: "Terms of Use" }, data: { title_en: "Terms & Conditions" } });
+  await db.page.updateMany({ where: { slug: "terms-of-use", title_hi: "उपयोग की शर्तें" }, data: { title_hi: "नियम और शर्तें" } });
 
   for (const [i, [group, q_en, q_hi, a_en, a_hi]] of faqs.entries()) {
     await db.faq.upsert({
@@ -63,17 +67,7 @@ async function main() {
 
   // Default settings. Company details fill only empty fields (and the old placeholder support email).
   const defaults: Record<string, object> = {
-    business: {
-      tradeName: "KissanDukkan",
-      legalName: "AGRIZENITH TECH PRIVATE LIMITED",
-      cin: "U62090DL2025PTC460639",
-      rocName: "ROC Delhi I",
-      registrationNo: "460639",
-      incorporationDate: "29/12/2025",
-      registeredAddress: "A-62-D, S-2 Floor, S Kalkaji, Kalkaji, South Delhi, New Delhi, Delhi, India, 110019",
-      supportEmail: "agrizenith5@gmail.com",
-      supportPhone: "+91 92117 66574",
-    },
+    business: { ...COMPANY },
     pricing: {},
     delivery: {},
     launch: {},
@@ -86,7 +80,7 @@ async function main() {
     }
     // Fill only fields that are still empty, so admin-panel edits are never overwritten.
     const current = (existing.value ?? {}) as Record<string, unknown>;
-    const filled = Object.fromEntries(Object.entries(value).filter(([k]) => !current[k] || (key === "business" && k === "supportEmail" && current[k] === "support@kissandukkan.in")));
+    const filled = Object.fromEntries(Object.entries(value).filter(([k]) => !current[k] || (key === "business" && k === "supportEmail" && current[k] === PLACEHOLDER_SUPPORT_EMAIL)));
     if (Object.keys(filled).length) await db.setting.update({ where: { key }, data: { value: { ...current, ...filled } } });
   }
 

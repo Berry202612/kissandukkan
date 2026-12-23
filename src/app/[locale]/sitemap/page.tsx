@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { db } from "@/lib/db";
+import { listPolicies } from "@/lib/pages";
 import { tr } from "@/lib/utils";
 import { Breadcrumbs } from "@/components/store/Breadcrumbs";
 
@@ -21,7 +22,7 @@ export default async function HtmlSitemap({ params }: { params: Promise<{ locale
     db.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
     db.crop.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
     db.brand.findMany({ where: { isActive: true, products: { some: { status: "PUBLISHED" } } }, orderBy: { name: "asc" } }),
-    db.page.findMany({ where: { isPolicy: true }, orderBy: { sortOrder: "asc" } }),
+    listPolicies(),
     db.article.findMany({ where: { isPublished: true, publishedAt: { lte: new Date() } }, orderBy: { publishedAt: "desc" } }),
     db.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, name_en: true, name_hi: true }, orderBy: { name_en: "asc" }, take: 1000 }),
   ]);

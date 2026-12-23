@@ -43,8 +43,8 @@ export const policiesPart1: PageSeed[] = [
     slug: "terms-of-use",
     isPolicy: true,
     sortOrder: 2,
-    title_en: "Terms of Use",
-    title_hi: "उपयोग की शर्तें",
+    title_en: "Terms & Conditions",
+    title_hi: "नियम और शर्तें",
     summary_en: "By using KissanDukkan you agree to these terms. Use agro-chemicals only as per the label, give correct delivery details, and pay the price shown at checkout. Prices never exceed MRP.",
     summary_hi: "किसान दुकान इस्तेमाल करके आप इन शर्तों से सहमत होते हैं। दवाइयाँ सिर्फ़ लेबल के अनुसार इस्तेमाल करें, डिलीवरी की सही जानकारी दें, और चेकआउट पर दिखी राशि का भुगतान करें। दाम कभी MRP से ज़्यादा नहीं होते।",
     body_en: `<p>These terms govern your use of the KissanDukkan website operated by {{legalName}}. By creating an account or placing an order you agree to them.</p>

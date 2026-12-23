@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { db } from "@/lib/db";
+import { getPage } from "@/lib/pages";
 import { tr } from "@/lib/utils";
 import { Breadcrumbs } from "@/components/store/Breadcrumbs";
 import { RichPage } from "@/components/store/RichPage";
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const p = await db.page.findUnique({ where: { slug: "about-us" } });
+  const p = await getPage("about-us");
   if (!p) notFound();
   return (
     <>

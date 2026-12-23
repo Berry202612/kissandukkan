@@ -260,7 +260,7 @@
     "retry": "Retry payment",
     "perItemEta": "Estimated delivery per item",
     "links": {
-      "terms": "Terms of Use",
+      "terms": "Terms & Conditions",
       "returns": "Replacement & Return Policy"
     }
   },
@@ -451,7 +451,8 @@
     "message": "Message",
     "send": "Send message",
     "sent": "Thank you! We have received your message and will reply by email.",
-    "grievance": "Grievance officer"
+    "grievance": "Grievance officer",
+    "company": "Company"
   },
   "bulk": {
     "title": "Bulk & wholesale enquiry",

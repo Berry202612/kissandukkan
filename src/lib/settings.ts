@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { db } from "./db";
+import { COMPANY, PLACEHOLDER_SUPPORT_EMAIL } from "./company";
 
 const opt = z.string().trim().max(500).optional().default("");
 
@@ -105,7 +106,15 @@ async function read<K extends Key>(key: K): Promise<ValueOf<K>> {
   return schema.parse({}) as ValueOf<K>;
 }
 
-export const getBusiness = cache(() => read("business"));
+/** Business Details with the registered company details filling any empty field. */
+export const getBusiness = cache(async (): Promise<BusinessDetails> => {
+  const b = await read("business");
+  const filled = { ...b };
+  for (const [k, v] of Object.entries(COMPANY) as [keyof typeof COMPANY, string][]) {
+    if (!filled[k] || (k === "supportEmail" && filled[k] === PLACEHOLDER_SUPPORT_EMAIL)) filled[k] = v;
+  }
+  return filled;
+});
 export const getPricing = cache(() => read("pricing"));
 export const getDelivery = cache(() => read("delivery"));
 export const getLaunch = cache(() => read("launch"));

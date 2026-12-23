@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { db } from "@/lib/db";
+import { getPage as getCmsPage } from "@/lib/pages";
 import { tr } from "@/lib/utils";
 import { Breadcrumbs } from "@/components/store/Breadcrumbs";
 import { RichPage } from "@/components/store/RichPage";
@@ -9,7 +9,10 @@ import { RichPage } from "@/components/store/RichPage";
 export const revalidate = 600;
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
-const getPage = (slug: string) => db.page.findFirst({ where: { slug, isPolicy: true } });
+const getPage = async (slug: string) => {
+  const p = await getCmsPage(slug);
+  return p?.isPolicy ? p : null;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;

@@ -4,15 +4,12 @@ import { Link } from "@/i18n/navigation";
 import { getBusiness } from "@/lib/settings";
 import { razorpayConfigured } from "@/lib/razorpay";
 import { shiprocketConfigured } from "@/lib/shiprocket";
-import { db } from "@/lib/db";
+import { listPolicies } from "@/lib/pages";
 
 /** Provable facts only – each item renders only when the underlying data exists. */
 export async function TrustStrip() {
   const [t, b] = await Promise.all([getTranslations("trust"), getBusiness()]);
-  let pages: string[] = [];
-  try {
-    pages = (await db.page.findMany({ select: { slug: true } })).map((p) => p.slug);
-  } catch {}
+  const pages = (await listPolicies()).map((p) => p.slug);
   const licences = [
     b.pesticideLicenceNo && `${t("pesticide")}: ${b.pesticideLicenceNo}`,
     b.fertilizerLicenceNo && `${t("fertilizer")}: ${b.fertilizerLicenceNo}`,

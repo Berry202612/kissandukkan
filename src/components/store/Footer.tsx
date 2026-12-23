@@ -4,6 +4,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Illustration } from "@/components/brand/Illustration";
 import { getBusiness } from "@/lib/settings";
 import { db } from "@/lib/db";
+import { listPolicies } from "@/lib/pages";
 import { razorpayConfigured } from "@/lib/razorpay";
 import { tr } from "@/lib/utils";
 import { FacebookIcon, InstagramIcon, PaymentBadges, WhatsAppIcon, YouTubeIcon } from "./icons";
@@ -16,30 +17,12 @@ async function safe<T>(p: Promise<T>, fallback: T) {
   }
 }
 
-// Shown when the admin business settings are empty (e.g. an unseeded database).
-const COMPANY = {
-  legalName: "AGRIZENITH TECH PRIVATE LIMITED",
-  cin: "U62090DL2025PTC460639",
-  rocName: "ROC Delhi I",
-  registeredAddress: "A-62-D, S-2 Floor, S Kalkaji, Kalkaji, South Delhi, New Delhi, Delhi, India, 110019",
-  supportEmail: "agrizenith5@gmail.com",
-  supportPhone: "+91 92117 66574",
-};
-
 export async function Footer() {
-  const [locale, t, settings] = await Promise.all([getLocale(), getTranslations("footer"), getBusiness()]);
-  const b = {
-    ...settings,
-    legalName: settings.legalName || COMPANY.legalName,
-    cin: settings.cin || COMPANY.cin,
-    rocName: settings.rocName || COMPANY.rocName,
-    registeredAddress: settings.registeredAddress || COMPANY.registeredAddress,
-    supportEmail: settings.supportEmail || COMPANY.supportEmail,
-    supportPhone: settings.supportPhone || COMPANY.supportPhone,
-  };
+  // getBusiness fills empty fields with the registered company details.
+  const [locale, t, b] = await Promise.all([getLocale(), getTranslations("footer"), getBusiness()]);
   const [cats, policies] = await Promise.all([
     safe(db.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { slug: true, name_en: true, name_hi: true } }), []),
-    safe(db.page.findMany({ where: { isPolicy: true }, orderBy: { sortOrder: "asc" }, select: { slug: true, title_en: true, title_hi: true } }), []),
+    listPolicies(),
   ]);
   const socials = [
     { href: b.instagram, label: "Instagram", Icon: InstagramIcon },

@@ -16,6 +16,26 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
+  // Short, conventional URLs for the mandatory pages (payment-gateway reviewers often type these).
+  async redirects() {
+    const aliases: Record<string, string> = {
+      "terms-and-conditions": "policies/terms-of-use",
+      "terms": "policies/terms-of-use",
+      "privacy-policy": "policies/privacy-policy",
+      "refund-policy": "policies/refund-cancellation-policy",
+      "cancellation-policy": "policies/refund-cancellation-policy",
+      "refund-and-cancellation-policy": "policies/refund-cancellation-policy",
+      "return-policy": "policies/replacement-return-policy",
+      "shipping-policy": "policies/shipping-delivery-policy",
+      "pricing-policy": "policies/pricing-mrp-policy",
+      "about-us": "about",
+      "contact-us": "contact",
+    };
+    return Object.entries(aliases).flatMap(([from, to]) => [
+      { source: `/${from}`, destination: `/en/${to}`, permanent: false },
+      { source: `/:locale(en|hi)/${from}`, destination: `/:locale/${to}`, permanent: false },
+    ]);
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
