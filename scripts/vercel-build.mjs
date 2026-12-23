@@ -3,6 +3,9 @@
 import { execSync } from "node:child_process";
 
 const env = { ...process.env };
+// Neon connected in Vercel with the custom prefix "KISAAN_".
+env.DATABASE_URL ||= env.KISAAN_DATABASE_URL;
+env.DATABASE_URL_UNPOOLED ||= env.KISAAN_DATABASE_URL_UNPOOLED;
 if (!env.DATABASE_URL) {
   console.error("DATABASE_URL is not set. Add it in Vercel → Settings → Environment Variables.");
   process.exit(1);
